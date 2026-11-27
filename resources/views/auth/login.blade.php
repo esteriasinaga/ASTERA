@@ -1,0 +1,2 @@
+@include('landing', ['mode' => 'login'])
+ 
