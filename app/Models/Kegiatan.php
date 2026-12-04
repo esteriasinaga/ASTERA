@@ -10,7 +10,7 @@ class Kegiatan extends Model
     protected $table = 'kegiatan';
 
     protected $fillable = [
-        'nama', 'deskripsi', 'tanggal', 'lokasi', 'kuota', 'penyelenggara', 'status',
+        'nama', 'deskripsi', 'bidang', 'tanggal', 'lokasi', 'kuota', 'penyelenggara', 'status',
     ];
 
     protected $casts = [

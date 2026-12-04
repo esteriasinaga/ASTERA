@@ -470,13 +470,26 @@ body.has-overlay{overflow:hidden}
     if (!diNav) ke(a);
   }
 
-  // Menu yang menunjuk ke bagian di halaman ini (beranda, #bidang, #tentang, dst.)
+  // Menu yang menunjuk ke bagian di halaman ini.
+  // data-spy boleh menunjuk ke bagian lokal meskipun href-nya menuju halaman lain.
+  // Dengan begitu menu Kegiatan tetap tersorot dari filter pencarian sampai
+  // bagian "Tempat Relawan Bertemu Kegiatannya" di halaman beranda.
+  // Link seperti /#kontak dari halaman /kegiatan tidak mengaktifkan Kontak.
   var peta = {};
   links.forEach(function (a) {
-    var id = (a.getAttribute('href') || '').split('#')[1];
-    if (!id && a.pathname === '/' && !a.hash) id = 'beranda';
     var sp = a.getAttribute('data-spy');
-    if (sp && document.getElementById(sp)) { peta[sp] = a; return; }
+    if (sp && document.getElementById(sp)) {
+      peta[sp] = a;
+      return;
+    }
+
+    var tujuan = new URL(a.href, window.location.href);
+    var pathTujuan = tujuan.pathname.replace(/\/+$/, '') || '/';
+    var pathSekarang = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (pathTujuan !== pathSekarang) return;
+
+    var id = tujuan.hash ? decodeURIComponent(tujuan.hash.slice(1)) : '';
+    if (!id && pathTujuan === '/') id = 'beranda';
     if (id && document.getElementById(id)) peta[id] = a;
   });
   var ids = Object.keys(peta);

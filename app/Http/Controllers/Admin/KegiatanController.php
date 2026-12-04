@@ -30,7 +30,7 @@ class KegiatanController extends Controller
 
         $kegiatan = $query->orderByDesc('tanggal')->get();
 
-        return view('admin.kegiatan.index', [
+        return view('admin.index', [
             'kegiatan' => $kegiatan,
             'terisi'   => $this->terisi(),
             'filter'   => ['q' => $cari, 'status' => $status],
@@ -39,7 +39,7 @@ class KegiatanController extends Controller
 
     public function create()
     {
-        return view('admin.kegiatan.form', ['kegiatan' => null]);
+        return view('admin.form', ['kegiatan' => null]);
     }
 
     // Tambah kegiatan (KF-06)
@@ -57,7 +57,7 @@ class KegiatanController extends Controller
 
     public function edit($id)
     {
-        return view('admin.kegiatan.form', ['kegiatan' => $this->cari($id)]);
+        return view('admin.form', ['kegiatan' => $this->cari($id)]);
     }
 
     // Ubah kegiatan (KF-07)
@@ -109,6 +109,7 @@ class KegiatanController extends Controller
         return $request->validate([
             'nama'          => ['required', 'string', 'max:150'],
             'deskripsi'     => ['required', 'string'],
+            'bidang'        => ['required', 'in:Pendidikan,Kesehatan,Lingkungan,Pemberdayaan,Tanggap bencana'],
             'tanggal'       => ['required', 'date'],
             'lokasi'        => ['required', 'string', 'max:200'],
             'kuota'         => ['required', 'integer', 'min:1', 'max:100000'],
@@ -125,6 +126,7 @@ class KegiatanController extends Controller
         ], [
             'nama'          => 'Nama kegiatan',
             'deskripsi'     => 'Deskripsi',
+            'bidang'        => 'Bidang kegiatan',
             'tanggal'       => 'Tanggal',
             'lokasi'        => 'Lokasi',
             'kuota'         => 'Kuota',

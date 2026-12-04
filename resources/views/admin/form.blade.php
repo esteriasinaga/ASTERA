@@ -34,6 +34,17 @@
         @error('deskripsi')<p class="err">{{ $message }}</p>@enderror
       </div>
 
+      <div>
+        <label for="bidang">Bidang kegiatan</label>
+        @php $bidangDipilih = old('bidang', $kegiatan->bidang ?? 'Lingkungan'); @endphp
+        <select id="bidang" name="bidang" required>
+          @foreach (['Pendidikan', 'Kesehatan', 'Lingkungan', 'Pemberdayaan', 'Tanggap bencana'] as $bidang)
+            <option value="{{ $bidang }}" @selected($bidangDipilih === $bidang)>{{ $bidang }}</option>
+          @endforeach
+        </select>
+        @error('bidang')<p class="err">{{ $message }}</p>@enderror
+      </div>
+
       <div class="ad-grid2">
         <div>
           <label for="tanggal">Tanggal</label>

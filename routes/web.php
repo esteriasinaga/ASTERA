@@ -7,8 +7,10 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\KegiatanController;
 use Illuminate\Support\Facades\Route;
 
-// Beranda: semua orang melihat landing page (tamu maupun yang sudah login)
+// Beranda dan katalog kegiatan dapat diakses publik.
 Route::get('/', fn () => view('landing'))->name('landing');
+Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
+Route::get('/cari-kegiatan', [KegiatanController::class, 'cari'])->name('cari.kegiatan');
 
 // ---- Tamu (belum login) ----
 Route::middleware('guest')->group(function () {
@@ -40,9 +42,4 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         ->except('show')
         ->parameters(['kegiatan' => 'id'])
         ->names('admin.kegiatan');
-});
-
-// ---- Khusus relawan (KF-04) ----
-Route::middleware(['auth', 'role:relawan'])->group(function () {
-    Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index'); // KF-13
 });
