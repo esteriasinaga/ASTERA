@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Laravel\Socialite\Socialite;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
 
 class GoogleController extends Controller
 {
@@ -19,9 +20,16 @@ class GoogleController extends Controller
         try {
             $google = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
-            return redirect()->route('login')->withErrors([
-                'email' => 'Login dengan Google gagal. Silakan coba lagi.',
-            ]);
+            report($e); // tercatat di storage/logs/laravel.log
+
+            $pesan = 'Login dengan Google gagal. Silakan coba lagi.';
+
+            // Rincian hanya tampil saat APP_DEBUG=true (lingkungan pengembangan)
+            if (config('app.debug')) {
+                $pesan .= ' [' . class_basename($e) . ': ' . Str::limit($e->getMessage(), 220) . ']';
+            }
+
+            return redirect()->route('login')->withErrors(['email' => $pesan]);
         }
 
         $user = User::where('google_id', $google->getId())->first();

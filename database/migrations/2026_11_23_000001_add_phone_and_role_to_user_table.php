@@ -9,15 +9,23 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('phone', 20)->after('email');
-            $table->enum('role', ['admin', 'relawan'])->default('relawan')->after('password');
+            if (! Schema::hasColumn('users', 'phone')) {
+                $table->string('phone', 20)->nullable()->after('email');
+            }
+            if (! Schema::hasColumn('users', 'role')) {
+                $table->enum('role', ['admin', 'relawan'])->default('relawan')->after('password');
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['phone', 'role']);
+            foreach (['phone', 'role'] as $kolom) {
+                if (Schema::hasColumn('users', $kolom)) {
+                    $table->dropColumn($kolom);
+                }
+            }
         });
     }
-};
+}; 

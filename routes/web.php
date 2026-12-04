@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KegiatanController as AdminKegiatanController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Cookie\CookieController;
 use App\Http\Controllers\KegiatanController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => view('landing'))->name('landing');
 Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
 Route::get('/cari-kegiatan', [KegiatanController::class, 'cari'])->name('cari.kegiatan');
+
+// Pemberitahuan cookie: dapat dipakai semua pengunjung.
+Route::post('/cookie/setuju', [CookieController::class, 'setuju'])
+    ->name('cookie.setuju');
 
 // ---- Tamu (belum login) ----
 Route::middleware('guest')->group(function () {

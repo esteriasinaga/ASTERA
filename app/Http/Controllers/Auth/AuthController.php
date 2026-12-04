@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -22,12 +21,31 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required'],
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'email'    => 'Format :attribute tidak valid.',
+        ], [
+            'email'    => 'Email',
+            'password' => 'Kata sandi',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        try {
+            if (Auth::attempt($credentials, $request->boolean('remember'))) {
+                $request->session()->regenerate();
 
-            return redirect()->intended('/home');
+                return redirect()->intended('/home');
+            }
+        } catch (\RuntimeException $e) {
+            // Kata sandi tersimpan bukan hash bcrypt (misalnya data diisi manual di database)
+            report($e);
+        }
+
+        // Akun yang dibuat lewat Google tidak punya kata sandi lokal
+        $user = User::where('email', $credentials['email'])->first();
+        if ($user && $user->google_id && empty($user->getAuthPassword())) {
+            return back()
+                ->withErrors(['email' => 'Akun ini terdaftar lewat Google. Silakan masuk dengan tombol Google.'])
+                ->onlyInput('email');
         }
 
         return back()
@@ -47,7 +65,20 @@ class AuthController extends Controller
             'name'     => ['required', 'string', 'max:100'],
             'email'    => ['required', 'email', 'max:100', 'unique:users,email'],
             'phone'    => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s]{8,20}$/'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', 'min:8'],
+        ], [
+            'required'   => ':attribute wajib diisi.',
+            'email'      => 'Format :attribute tidak valid.',
+            'unique'     => ':attribute sudah terdaftar. Silakan masuk.',
+            'confirmed'  => 'Konfirmasi :attribute tidak cocok.',
+            'max.string' => ':attribute maksimal :max karakter.',
+            'min.string' => ':attribute minimal :min karakter.',
+            'regex'      => 'Format :attribute tidak valid (hanya angka, +, spasi, atau tanda hubung).',
+        ], [
+            'name'     => 'Nama',
+            'email'    => 'Email',
+            'phone'    => 'Nomor telepon',
+            'password' => 'Kata sandi',
         ]);
 
         // Peran SELALU relawan dan tidak pernah diambil dari input form

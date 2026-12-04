@@ -9,12 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // ID unik akun Google (null untuk akun yang daftar manual)
             $table->string('google_id')->nullable()->unique()->after('email');
-
-            // Akun Google tidak punya kata sandi lokal dan nomor telepon dari Google
+            // Akun Google tidak punya kata sandi lokal
             $table->string('password')->nullable()->change();
-            $table->string('phone', 20)->nullable()->change();
         });
     }
 
