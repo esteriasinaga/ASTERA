@@ -33,7 +33,8 @@ class AuthController extends Controller
             if (Auth::attempt($credentials, $request->boolean('remember'))) {
                 $request->session()->regenerate();
 
-                return redirect()->intended('/home');
+                return redirect()->intended('/home')
+                    ->with('status', 'Selamat datang kembali, ' . Auth::user()->name . '.');
             }
         } catch (\RuntimeException $e) {
             // Kata sandi tersimpan bukan hash bcrypt (misalnya data diisi manual di database)
@@ -94,7 +95,8 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/home');
+        return redirect('/home')
+            ->with('status', 'Akun berhasil dibuat. Selamat datang di ASTERA, ' . $user->name . '!');
     }
 
     // KF-03: logout
@@ -104,6 +106,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        // Flash ditulis SETELAH invalidate() supaya masuk ke sesi yang baru
+        return redirect('/login')->with('status', 'Kamu sudah keluar. Sampai jumpa lagi!');
     }
 }

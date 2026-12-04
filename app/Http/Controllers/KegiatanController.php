@@ -40,6 +40,13 @@ class KegiatanController extends Controller
         ];
 
         $sudahMencari = collect($filter)->contains(fn ($value) => $value !== '');
+
+        // Session: ingat filter terakhir supaya pengunjung bisa melanjutkan pencarian
+        if ($sudahMencari) {
+            $request->session()->put('pencarian_terakhir', array_filter($filter, fn ($v) => $v !== ''));
+        }
+        $pencarianTerakhir = $sudahMencari ? null : $request->session()->get('pencarian_terakhir');
+
         $terisi = $this->terisi();
         $hasil = collect();
 
@@ -87,6 +94,7 @@ class KegiatanController extends Controller
             'terisi' => $terisi,
             'filter' => $filter,
             'sudahMencari' => $sudahMencari,
+            'pencarianTerakhir' => $pencarianTerakhir,
             'bidangList' => self::BIDANG,
         ]);
     }

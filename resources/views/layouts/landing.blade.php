@@ -411,85 +411,6 @@ body.has-overlay{overflow:hidden}
 .auth-card .switch a{color:var(--gold);font-weight:600}
 .auth-card .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
-/* Pemberitahuan cookie */
-<div class="cookie-banner" id="cookieBanner"
-    style="{{ request()->cookie('astera_cookie_notice') ? 'display: none;' : '' }}">
-        <div class="cookie-content">
-            <div class="cookie-text">
-                <strong>ASTERA menggunakan cookie</strong>
-                <p>
-                    Kami menggunakan cookie untuk menjaga sesi masuk
-                    dan meningkatkan kenyamanan Anda saat menjelajahi
-                    kegiatan relawan.
-                </p>
-            </div>
-
-            <div class="cookie-actions">
-                <form method="POST" action="{{ route('cookie.setuju') }}">
-                    @csrf
-                    <input type="hidden" name="action" value="accept">
-                    <button type="submit" class="cookie-btn accept">
-                        Terima Semua
-                    </button>
-                </form>
-
-                <form method="POST" action="{{ route('cookie.setuju') }}">
-                    @csrf
-                    <input type="hidden" name="action" value="reject">
-                    <button type="submit" class="cookie-btn reject">
-                        Tolak Cookie Opsional
-                    </button>
-                </form>
-
-                <button type="button" class="cookie-btn settings"
-                    onclick="openCookieSettings()">
-                    Pengaturan
-                </button>
-            </div>
-        </div>
-
-        <div class="cookie-settings" id="cookieSettings" style="display: none;">
-            <form method="POST" action="{{ route('cookie.setuju') }}">
-                @csrf
-                <input type="hidden" name="action" value="save">
-
-                <h4>Pengaturan Cookie</h4>
-                <p>Pilih jenis cookie yang ingin kamu izinkan.</p>
-
-                <div class="cookie-option">
-                    <div>
-                        <strong>Cookie Esensial</strong>
-                        <small>Diperlukan agar website dapat berfungsi.</small>
-                    </div>
-                    <input type="checkbox" checked disabled>
-                </div>
-
-                <div class="cookie-option">
-                    <div>
-                        <strong>Cookie Fungsional</strong>
-                        <small>Membantu mengingat preferensi pengunjung.</small>
-                    </div>
-                    <input type="checkbox" name="functional" value="1">
-                </div>
-
-                <div class="cookie-option">
-                    <div>
-                        <strong>Cookie Performa</strong>
-                        <small>Membantu memahami penggunaan website.</small>
-                    </div>
-                    <input type="checkbox" name="performance" value="1">
-                </div>
-
-                <button type="submit" class="cookie-btn accept">
-                    Simpan Pengaturan
-                </button>
-            </form>
-        </div>
-    </div>
-
-<button type="button" class="cookie-reopen" onclick="showCookieBanner()">
-    Pengaturan Cookie
-</button>
 
 /* Responsif */
 @media (max-width:1100px){
@@ -530,6 +451,12 @@ body.has-overlay{overflow:hidden}
   .glider.ready{transition:none}
   html{scroll-behavior:auto}.split .ch{animation:none;transform:none}.band-track{animation:none}.card,.card .photo,.card .go,.feat-card,.btn{transition:none}
 }
+
+/* Cookie pop up: tersembunyi secara default, muncul lewat JS */
+.cookie-banner[hidden],.cookie-reopen[hidden],.cookie-settings[hidden]{display:none!important}
+.cookie-banner{animation:cookieUp .35s ease both}
+@keyframes cookieUp{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.cookie-banner{animation:none}}
 </style>
 @stack('styles')
 </head>
@@ -671,15 +598,6 @@ body.has-overlay{overflow:hidden}
 </div>
 @endif
 
-@if (!request()->cookie('astera_cookie_notice'))
-<div class="cookie-bar" role="region" aria-label="Pemberitahuan cookie">
-  <p>ASTERA menggunakan cookie untuk menjaga sesi masuk dan meningkatkan kenyamanan Anda saat menjelajahi kegiatan relawan.</p>
-  <form method="POST" action="{{ route('cookie.setuju') }}">
-    @csrf
-    <button class="btn btn-primary btn-sm" type="submit">Mengerti</button>
-  </form>
-</div>
-@endif
 
 <script>
 (function () {
@@ -766,24 +684,7 @@ body.has-overlay{overflow:hidden}
   ke(aktif, true);
 })();
 </script>
-<script>
-    function openCookieSettings() {
-        const settings = document.getElementById('cookieSettings');
-
-        if (settings) {
-            settings.style.display = 'block';
-        }
-    }
-
-    function showCookieBanner() {
-        const banner = document.getElementById('cookieBanner');
-        const settings = document.getElementById('cookieSettings');
-
-        if (banner) {
-            banner.style.display = 'block';
-            settings.style.display = 'block';
-        }
-    }
-</script>
+@include('partials.flash')
+@include('partials.cookie-consent')
 </body>
 </html>

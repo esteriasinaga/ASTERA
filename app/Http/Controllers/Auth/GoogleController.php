@@ -56,6 +56,6 @@ class GoogleController extends Controller
         Auth::login($user);
         request()->session()->regenerate();
 
-        return redirect('/home');
+        return redirect('/home')->with('status', 'Selamat datang, ' . $user->name . '.');
     }
 }

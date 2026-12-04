@@ -35,6 +35,9 @@ Route::middleware('auth')->group(function () {
 
     // Pengarah setelah login: admin ke dashboard, relawan ke beranda (KF-02)
     Route::get('/home', function () {
+        // Flash hanya hidup 1 request. /home cuma perantara, jadi diteruskan ke halaman tujuan.
+        session()->reflash();
+
         return redirect(auth()->user()->role === 'admin' ? '/admin/dashboard' : '/');
     })->name('home');
 });

@@ -15,6 +15,9 @@
 <div class="kg-wrap">
   @if (!$sudahMencari)
     <p class="kg-result-note">Pilih minimal satu filter di atas untuk menampilkan hasil pencarian.</p>
+    @if (!empty($pencarianTerakhir))
+      <p class="kg-result-note">Pencarian terakhirmu: <a href="{{ route('cari.kegiatan', $pencarianTerakhir) }}" style="color:var(--gold);font-weight:600">{{ collect($pencarianTerakhir)->implode(' · ') }}</a> (klik untuk melanjutkan)</p>
+    @endif
     <div class="kg-empty"><h2>Mulai pencarian kegiatan</h2><p>Hasil tidak akan menampilkan seluruh kegiatan. Tentukan filter terlebih dahulu agar daftar yang muncul sesuai kebutuhanmu.</p><div class="kg-actions" style="justify-content:center"><a class="btn btn-ghost" href="{{ route('kegiatan.index') }}">Lihat semua kegiatan</a></div></div>
   @else
     <p class="kg-result-note">{{ $kegiatan->count() }} kegiatan sesuai dengan filter pencarianmu.</p>
